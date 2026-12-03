@@ -17,7 +17,7 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-full max-w-xl flex-col">
-      <header className="sticky top-0 z-10 flex items-center justify-between bg-paper/90 px-4 py-3 backdrop-blur">
+      <header className="sticky top-0 z-10 flex items-center justify-between bg-paper/90 px-4 pt-[calc(0.75rem_+_env(safe-area-inset-top))] pb-3 backdrop-blur">
         <Link to="/" className="text-lg font-bold">
           ねこアルバム
         </Link>

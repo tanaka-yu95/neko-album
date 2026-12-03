@@ -7,6 +7,7 @@ import { useObjectUrl } from "../components/CatAvatar";
 import { formatAge } from "../lib/age";
 import { japaneseMonth, renderCard } from "../lib/card";
 import { sealChars } from "../lib/seal";
+import { shareFile } from "../lib/platform";
 
 /** /cards/:catId/:month — ベストショットを選んでカードを作る */
 export default function CardEditor() {
@@ -61,23 +62,12 @@ export default function CardEditor() {
 
   const share = async () => {
     if (!card) return;
-    const file = new File([card], fileName, { type: "image/jpeg" });
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file] });
-        return;
-      } catch (e) {
-        if ((e as DOMException).name === "AbortError") return; // 共有をキャンセルした
-      }
+    try {
+      await shareFile(card, fileName, `${cat.name}の月齢カード`);
+    } catch (e) {
+      console.error(e);
+      alert("画像を保存・共有できませんでした");
     }
-    // 共有できない環境（パソコンのブラウザなど）ではダウンロード
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(card);
-    a.download = fileName;
-    document.body.appendChild(a); // Safari などはページ内にないとファイル名が使われない
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 
   return (

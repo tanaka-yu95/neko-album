@@ -8,12 +8,14 @@ import { VitePWA } from "vite-plugin-pwa";
 const REPO = "neko-album";
 
 export default defineConfig(({ mode }) => ({
-  // build と preview はどちらも mode が "production"（dev サーバーだけ "/"）
+  // build と preview はどちらも mode が "production"（dev サーバーと Android アプリは "/"）
   base: mode === "production" ? `/${REPO}/` : "/",
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
+      // Android アプリ（npm run build:android）では Service Worker を使わない
+      disable: mode === "android",
       registerType: "autoUpdate",
       includeAssets: ["favicon-32.png", "apple-touch-icon.png"],
       workbox: {

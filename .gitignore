@@ -6,3 +6,11 @@ dev-dist
 
 # Claude から受け取ったスクリーンショットなど
 Claude outputs/
+
+# Android の署名の鍵（公開リポジトリに入れない）
+*.jks
+*.keystore
+keystore.properties
+
+# Android Studio などの作業用ファイル
+.idea/

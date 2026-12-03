@@ -3,6 +3,7 @@ import { createBackup, readBackup, restoreBackup, type BackupSummary } from "../
 import { formatBytes, requestPersist, storageStatus, type StorageStatus } from "../lib/storage";
 import { usePref } from "../lib/prefs";
 import { parseDate, today } from "../lib/age";
+import { isNative, shareFile } from "../lib/platform";
 
 /** 設定画面：データの保存状況・バックアップ・復元 */
 export default function BackupSection() {
@@ -25,10 +26,10 @@ export default function BackupSection() {
     setProgress(0);
     try {
       const { blob, fileName } = await createBackup(setProgress);
-      await saveFile(blob, fileName);
+      await shareFile(blob, fileName, "ねこアルバムのバックアップ");
       setLastBackup(today());
     } catch (e) {
-      if ((e as DOMException).name !== "AbortError") setMessage(`バックアップできませんでした：${(e as Error).message}`);
+      setMessage(`バックアップできませんでした：${(e as Error).message}`);
     } finally {
       setBusy(undefined);
     }
@@ -69,20 +70,26 @@ export default function BackupSection() {
       <h2 className="text-lg font-bold">データ</h2>
 
       <div className="rounded-xl bg-white/60 p-3 text-sm ring-1 ring-ink/5">
-        <p>
-          写真や記録は<b>この端末のブラウザの中だけ</b>に保存されています。ブラウザのデータを消したり、機種変更したりすると消えてしまうので、ときどきバックアップしてください。
-        </p>
+        {isNative ? (
+          <p>
+            写真や記録は<b>この端末のアプリの中だけ</b>に保存されています。アプリを削除したり、機種変更したりすると消えてしまうので、ときどきバックアップして Google ドライブなどに保存してください。
+          </p>
+        ) : (
+          <p>
+            写真や記録は<b>この端末のブラウザの中だけ</b>に保存されています。ブラウザのデータを消したり、機種変更したりすると消えてしまうので、ときどきバックアップしてください。
+          </p>
+        )}
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
           <dt className="text-ink/50">使用量</dt>
           <dd>{formatBytes(status?.usage)}</dd>
-          <dt className="text-ink/50">自動削除からの保護</dt>
-          <dd>
+          {!isNative && <dt className="text-ink/50">自動削除からの保護</dt>}
+          {!isNative && <dd>
             {status?.persisted ? (
               <span className="text-[#4d7a3a]">保護されています</span>
             ) : (
               <span className="text-shu">未保護（ホーム画面に追加すると保護されやすくなります）</span>
             )}
-          </dd>
+          </dd>}
           <dt className="text-ink/50">最後のバックアップ</dt>
           <dd className={daysAgo === undefined || daysAgo > 30 ? "text-shu" : ""}>
             {daysAgo === undefined ? "まだありません" : daysAgo === 0 ? "今日" : `${daysAgo}日前（${lastBackup}）`}
@@ -109,7 +116,7 @@ export default function BackupSection() {
       <input
         ref={fileRef}
         type="file"
-        accept=".zip,application/zip"
+        accept=".zip,application/zip,application/octet-stream"
         hidden
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -159,20 +166,4 @@ function RestoreConfirm(props: { summary: BackupSummary; busy: boolean; onCancel
       </div>
     </div>
   );
-}
-
-/** iPhone などは共有シート（「ファイルに保存」で iCloud Drive などへ）、パソコンはダウンロード */
-async function saveFile(blob: Blob, fileName: string) {
-  const file = new File([blob], fileName, { type: "application/zip" });
-  if (navigator.canShare?.({ files: [file] })) {
-    await navigator.share({ files: [file] });
-    return;
-  }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

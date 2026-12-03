@@ -57,7 +57,7 @@ export default function Timeline() {
   return (
     <>
       {/* 切り替えバー（ヘッダーの下に固定） */}
-      <div className="sticky top-[52px] z-10 -mx-4 flex items-center gap-2 bg-paper/90 px-4 pb-3 backdrop-blur">
+      <div className="sticky top-[calc(52px_+_env(safe-area-inset-top))] z-10 -mx-4 flex items-center gap-2 bg-paper/90 px-4 pb-3 backdrop-blur">
         {chipCats.length > 1 ? (
           <div className="flex flex-1 gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <Chip on={!focusCat} onClick={() => setSelected(ALL)}>

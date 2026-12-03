@@ -29,6 +29,23 @@ npm run dev
 
 写真や記録は各端末のブラウザの中にだけ保存され、リポジトリや GitHub には送られない。
 
+## Android アプリ（Capacitor）
+
+同じコードを Capacitor で Android アプリにしている（`android/` フォルダ）。
+
+```bash
+npm run build:android   # Web 部分をビルドして android/ にコピー（コードを変えたら毎回）
+npm run android         # 上に加えて Android Studio を開く
+```
+
+Android Studio で端末（USB デバッグをオンにした実機かエミュレーター）を選んで ▶ で実行する。
+
+- ビルドには **Java 21** が必要（Android Studio 付属の Java では足りない）。Temurin 21 を入れておく
+- 設定は `capacitor.config.ts`（アプリ名・識別子・ステータスバーの色など）。変えたら `npm run build:android`
+- Android 版では Service Worker を使わず、画像・バックアップの保存は共有メニュー経由（`src/lib/platform.ts`）
+- ▶ で入れたアプリはこの Mac の開発用の鍵で署名される。別の鍵で作ったものに入れ替えるとアプリの削除が必要になり、データも消えるので、先にバックアップを取る
+- 署名の鍵ファイル（`*.jks` / `*.keystore`）は `.gitignore` 済み。公開リポジトリに入れない
+
 ## ディレクトリ
 
 ```
@@ -45,6 +62,7 @@ src/
   lib/backup.ts      バックアップ（ZIP 1ファイル）の作成・復元
   lib/zip.ts         最小限の ZIP 読み書き（無圧縮）
   lib/storage.ts     ブラウザへのデータ保護の依頼・使用量
+  lib/platform.ts    Android アプリ／ブラウザの違い（保存・共有）
   db/picks.ts        月ごとのベストショット
   db/cats.ts         猫の保存・並べ替え
   db/entries.ts      記録と写真の保存・削除（縮小・黒猫補正・サムネイル）
