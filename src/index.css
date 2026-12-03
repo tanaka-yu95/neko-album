@@ -1,12 +1,38 @@
 @import "tailwindcss";
 
+/* dark: バリアントは data-theme="dark" のときに効く（端末の設定ではなく、アプリの表示設定に従う） */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
-  /* アイコンの配色に合わせた和風パレット */
-  --color-paper: #f5efe3; /* 和紙 */
-  --color-ink: #1f1d1b; /* 墨（黒猫） */
-  --color-shu: #9d3414; /* 朱（額縁・首輪） */
-  --color-kin: #c9a24a; /* 金（目・鈴） */
-  --color-ai: #3d5a8a; /* 藍（青海波） */
+  /* 色はライトの値。ダークは下の [data-theme="dark"] で上書きする */
+  --color-paper: #fbf9f4; /* 背景 */
+  --color-surface: #ffffff; /* 入力欄・カードの面 */
+  --color-surface2: #efe9de; /* 写真のない記録のマス */
+  --color-ink: #1f1d1b; /* 文字 */
+  --color-line: #e8e2d6; /* 区切り線 */
+  --color-shu: #9d3414; /* 差し色（朱） */
+  --color-kin: #c9a24a; /* 金 */
+  --color-ai: #3d5a8a; /* 藍 */
+  --color-ok: #4d7a3a;
+
+  --font-sans: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-serif: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-latin: "Cormorant Garamond", "Noto Serif JP", serif;
+}
+
+[data-theme="dark"] {
+  --color-paper: #14120f;
+  --color-surface: #1d1a17;
+  --color-surface2: #221e1a;
+  --color-ink: #f1ece3;
+  --color-line: #2b2722;
+  --color-shu: #e08a66;
+  --color-ok: #8fbf78;
+  color-scheme: dark;
+}
+
+:root {
+  color-scheme: light;
 }
 
 html,
@@ -16,7 +42,7 @@ body,
 }
 
 body {
-  @apply bg-paper text-ink antialiased;
-  font-family: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  @apply bg-paper font-sans text-ink antialiased;
   padding-bottom: env(safe-area-inset-bottom);
+  transition: background-color 0.2s;
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../db/db";
 import { photosOfMonth, pickId, savePick } from "../db/picks";
@@ -71,13 +71,8 @@ export default function CardEditor() {
   };
 
   return (
-    <div className="mt-2 flex flex-col gap-5">
-      <div className="flex items-center gap-2">
-        <Link to="/cards" className="text-sm text-ink/50">
-          ← 月の一覧
-        </Link>
-      </div>
-      <h1 className="text-xl font-bold">
+    <div className="mt-4 flex flex-col gap-5">
+      <h1 className="font-serif text-xl font-semibold">
         {cat.name}の{y}年{m}月
       </h1>
 
@@ -116,7 +111,7 @@ export default function CardEditor() {
           onBlur={() => caption !== undefined && savePick(catId, month, { caption: caption.trim() })}
           maxLength={40}
           placeholder="カードの下に小さく入ります"
-          className="w-full rounded-lg border border-ink/15 bg-white/60 px-3 py-2.5 text-base outline-none focus:border-shu"
+          className="w-full rounded-lg border border-ink/15 bg-surface/70 px-3 py-2.5 text-base outline-none focus:border-shu"
         />
       </label>
 
@@ -125,7 +120,7 @@ export default function CardEditor() {
           type="button"
           onClick={share}
           disabled={!card || rendering}
-          className="w-full rounded-full bg-shu py-3 font-bold text-paper disabled:opacity-40"
+          className="w-full rounded-full bg-ink py-3 font-medium tracking-[0.06em] text-paper disabled:opacity-40"
         >
           画像を保存・共有
         </button>
@@ -145,8 +140,8 @@ function PickTile({ thumb, day, on, onClick }: { thumb: Blob; day: number; on: b
       className={`relative aspect-square overflow-hidden rounded-md ${on ? "ring-4 ring-kin" : ""}`}
     >
       {url && <img src={url} alt="" className="h-full w-full object-cover" />}
-      <span className="absolute right-1 bottom-1 text-[10px] font-bold text-paper drop-shadow">{day}日</span>
-      {on && <span className="absolute top-1 left-1 rounded bg-kin px-1 text-[10px] font-bold text-ink">選択中</span>}
+      <span className="absolute right-1 bottom-1 text-[10px] font-bold text-white drop-shadow">{day}日</span>
+      {on && <span className="absolute top-1 left-1 rounded bg-kin px-1 text-[10px] font-bold text-[#1f1d1b]">選択中</span>}
     </button>
   );
 }

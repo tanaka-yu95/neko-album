@@ -10,9 +10,7 @@ const config: CapacitorConfig = {
       // ステータスバー・ナビゲーションバーの高さを env(safe-area-inset-*) で受け取る
       insetsHandling: "css",
       initialViewportFitValueHint: "cover",
-      // 背景が明るい和紙色なので、端末がダークモードでもアイコンは常に暗い色にする
-      // （LIGHT = 明るい背景用の暗いアイコン）
-      style: "LIGHT",
+      // アイコンの色は、表示設定（ライト/ダーク）に合わせてアプリから切り替える（src/lib/theme.ts）
     },
   },
 };

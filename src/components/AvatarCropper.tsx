@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { useObjectUrl } from "./CatAvatar";
+import { useCloseOnBack } from "../lib/back";
 
 type Props = {
   file: Blob;
@@ -19,6 +20,7 @@ const MAX_ZOOM = 4;
  */
 export default function AvatarCropper({ file, onCancel, onDone }: Props) {
   const url = useObjectUrl(file);
+  useCloseOnBack(onCancel);
   const imgRef = useRef<HTMLImageElement>(null);
   const [natural, setNatural] = useState<{ w: number; h: number }>();
   const [zoom, setZoom] = useState(1);
@@ -113,12 +115,12 @@ export default function AvatarCropper({ file, onCancel, onDone }: Props) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-ink/90 p-6">
-      <p className="text-sm text-paper/80">ドラッグで位置、ピンチで拡大</p>
+    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-black/90 p-6">
+      <p className="text-sm text-white/80">ドラッグで位置、ピンチで拡大</p>
 
       <div
         ref={viewRef}
-        className="relative touch-none overflow-hidden rounded-full bg-ink ring-4 ring-kin select-none"
+        className="relative touch-none overflow-hidden rounded-full bg-black ring-4 ring-kin select-none"
         style={{ width: VIEW, height: VIEW }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -159,13 +161,13 @@ export default function AvatarCropper({ file, onCancel, onDone }: Props) {
       />
 
       <div className="flex gap-3">
-        <button onClick={onCancel} className="rounded-full px-6 py-2 text-paper/80">
+        <button onClick={onCancel} className="rounded-full px-6 py-2 text-white/80">
           キャンセル
         </button>
         <button
           onClick={exportAvatar}
           disabled={!natural || busy}
-          className="rounded-full bg-shu px-6 py-2 font-bold text-paper disabled:opacity-50"
+          className="rounded-full bg-[#9d3414] px-6 py-2 font-bold text-white disabled:opacity-50"
         >
           この範囲で決定
         </button>

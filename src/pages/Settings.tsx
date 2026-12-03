@@ -5,14 +5,16 @@ import { moveCat } from "../db/cats";
 import CatAvatar from "../components/CatAvatar";
 import { formatAge, today } from "../lib/age";
 import BackupSection from "../components/BackupSection";
+import { setThemePref, useThemePref, type ThemePref } from "../lib/theme";
 
 export default function Settings() {
   const cats = useLiveQuery(() => db.cats.orderBy("order").toArray(), []);
+  const theme = useThemePref();
 
   return (
     <div className="mt-4 flex flex-col gap-8">
       <section>
-        <h2 className="mb-3 text-lg font-bold">うちの子</h2>
+        <h2 className="mb-3 font-serif text-lg font-semibold">うちの子</h2>
 
         {cats?.length === 0 && <p className="mb-3 text-sm text-ink/50">まだ登録されていません。</p>}
 
@@ -46,12 +48,37 @@ export default function Settings() {
           ))}
         </ul>
 
-        <Link to="/cats/new" className="mt-3 block rounded-full border border-shu py-3 text-center font-bold text-shu">
+        <Link to="/cats/new" className="mt-3 block rounded-full border border-ink/20 py-3 text-center text-sm tracking-[0.06em]">
           ＋ 猫を追加
         </Link>
+      </section>
+
+      <section>
+        <h2 className="mb-3 font-serif text-lg font-semibold">表示</h2>
+        <div className="grid grid-cols-3 rounded-full border border-ink/15 p-1" role="radiogroup" aria-label="テーマ">
+          {THEMES.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              role="radio"
+              aria-checked={theme === t.value}
+              onClick={() => setThemePref(t.value)}
+              className={`rounded-full py-2 text-sm transition ${theme === t.value ? "bg-ink text-paper" : "text-ink/60"}`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-ink/55">「自動」は端末のライト・ダークの設定に合わせます。</p>
       </section>
 
       <BackupSection />
     </div>
   );
 }
+
+const THEMES: { value: ThemePref; label: string }[] = [
+  { value: "auto", label: "自動" },
+  { value: "light", label: "ライト" },
+  { value: "dark", label: "ダーク" },
+];

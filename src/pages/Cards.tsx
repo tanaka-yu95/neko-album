@@ -57,7 +57,7 @@ export default function Cards() {
                 onClick={() => setSelected(c.id)}
                 aria-pressed={on}
                 className={`flex shrink-0 items-center gap-1.5 rounded-full border py-1 pr-3 pl-1 text-sm whitespace-nowrap ${
-                  on ? "border-transparent font-bold text-paper" : "border-ink/15 bg-white/60 text-ink/70"
+                  on ? "border-transparent font-bold text-white" : "border-ink/15 bg-surface/70 text-ink/70"
                 }`}
                 style={on ? { backgroundColor: c.color } : undefined}
               >
@@ -79,12 +79,12 @@ export default function Cards() {
         {rows?.map((r) => (
           <li key={r.month}>
             {r.photoCount === 0 ? (
-              <div className="flex items-center gap-3 rounded-xl bg-white/40 p-2 opacity-60">
+              <div className="flex items-center gap-3 rounded-xl bg-surface/50 p-2 opacity-60">
                 <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-ink/5 text-[10px] text-ink/40">写真なし</div>
                 <MonthLabel month={r.month} age={r.age} />
               </div>
             ) : (
-              <Link to={`/cards/${cat!.id}/${r.month}`} className="flex items-center gap-3 rounded-xl bg-white/70 p-2 shadow-sm ring-1 ring-ink/5">
+              <Link to={`/cards/${cat!.id}/${r.month}`} className="flex items-center gap-3 rounded-xl bg-surface p-2 shadow-sm ring-1 ring-ink/5">
                 <Thumb blob={r.thumb} />
                 <MonthLabel month={r.month} age={r.age} />
                 <span className="ml-auto pr-2 text-right text-xs">

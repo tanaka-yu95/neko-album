@@ -1,8 +1,8 @@
 import { Link, useLocation } from "react-router";
 
 const TABS = [
-  { to: "/", label: "アルバム", icon: "M4 5h12v10H4zM4 12l3.5-3 3 2.5L13 9l3 3" },
-  { to: "/cards", label: "月齢カード", icon: "M5 3h10v14H5zM7.5 13.5h5M8 5.5h4v5H8z" },
+  { to: "/", label: "ALBUM", ja: "アルバム" },
+  { to: "/cards", label: "CARDS", ja: "月齢カード" },
 ];
 
 /** 下部タブ（アルバム・月齢カードのトップでだけ表示） */
@@ -11,16 +11,23 @@ export default function BottomNav() {
   if (!TABS.some((t) => t.to === pathname)) return null;
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-ink/10 bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <div className="mx-auto flex max-w-xl">
+    <nav
+      aria-label="メイン"
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+    >
+      <div className="mx-auto flex h-[68px] max-w-xl items-center justify-center gap-16">
         {TABS.map((t) => {
           const on = t.to === pathname;
           return (
-            <Link key={t.to} to={t.to} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] ${on ? "font-bold text-shu" : "text-ink/45"}`}>
-              <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
-                <path d={t.icon} />
-              </svg>
-              {t.label}
+            <Link
+              key={t.to}
+              to={t.to}
+              aria-label={t.ja}
+              aria-current={on ? "page" : undefined}
+              className={`flex flex-col items-center gap-1 px-2 py-2 ${on ? "text-ink" : "text-ink/45"}`}
+            >
+              <span className="font-latin text-[15px] font-semibold tracking-[0.25em]">{t.label}</span>
+              <span className={`h-px w-5 ${on ? "bg-shu" : "bg-transparent"}`} />
             </Link>
           );
         })}

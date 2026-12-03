@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router";
+import { useGoBack } from "../lib/back";
 import { db } from "../db/db";
 import { saveCat } from "../db/cats";
 import { CAT_COLORS } from "../types";
@@ -12,6 +13,7 @@ import { SEAL_MAX_CHARS, sealChars } from "../lib/seal";
 export default function CatForm() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const goBack = useGoBack();
 
   const [loaded, setLoaded] = useState(!id);
   const [name, setName] = useState("");
@@ -65,7 +67,7 @@ export default function CatForm() {
     setSaving(true);
     try {
       await saveCat(id, { name: name.trim(), birthday, color, sealText, archived }, avatar);
-      navigate("/settings");
+      goBack();
     } finally {
       setSaving(false);
     }
@@ -77,7 +79,7 @@ export default function CatForm() {
 
   return (
     <div className="mt-4 flex flex-col gap-6">
-      <h1 className="text-xl font-bold">{id ? "猫の情報を編集" : "猫を追加"}</h1>
+      <h1 className="font-serif text-xl font-semibold">{id ? "猫の情報を編集" : "猫を追加"}</h1>
 
       {/* アイコン */}
       <section className="flex flex-col items-center gap-3">
@@ -160,14 +162,14 @@ export default function CatForm() {
       )}
 
       <div className="sticky bottom-0 -mx-4 flex gap-3 bg-paper/95 px-4 py-4">
-        <button type="button" onClick={() => navigate(-1)} className="flex-1 rounded-full border border-ink/20 py-3">
+        <button type="button" onClick={goBack} className="flex-1 rounded-full border border-ink/20 py-3">
           キャンセル
         </button>
         <button
           type="button"
           onClick={onSave}
           disabled={!canSave}
-          className="flex-[2] rounded-full bg-shu py-3 font-bold text-paper disabled:opacity-40"
+          className="flex-[2] rounded-full bg-ink py-3 font-medium tracking-[0.06em] text-paper disabled:opacity-40"
         >
           保存
         </button>
@@ -188,7 +190,7 @@ export default function CatForm() {
 }
 
 const inputCls =
-  "w-full rounded-lg border border-ink/15 bg-white/60 px-3 py-2.5 text-base outline-none focus:border-shu";
+  "w-full rounded-lg border border-ink/15 bg-surface/70 px-3 py-2.5 text-base outline-none focus:border-shu";
 
 function Field(props: { label: string; hint?: string; error?: string; children: ReactNode }) {
   return (

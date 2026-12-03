@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
+import { useGoBack } from "../lib/back";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, newId } from "../db/db";
 import { deleteEntry, prepareOriginal, saveEntry, type PhotoDraft } from "../db/entries";
@@ -15,6 +16,7 @@ type Draft = PhotoDraft & { key: string };
 export default function EntryEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const [search] = useSearchParams();
 
   const allCats = useLiveQuery(() => db.cats.orderBy("order").toArray(), []);
@@ -109,7 +111,7 @@ export default function EntryEditor() {
       // 猫の並び順に合わせて保存（表示順がそろうように）
       const ordered = cats.filter((c) => catIds.includes(c.id)).map((c) => c.id);
       await saveEntry(id, { date, catIds: ordered, memo }, drafts);
-      navigate("/");
+      goBack();
     } catch (e) {
       console.error(e);
       alert("保存できませんでした");
@@ -120,7 +122,7 @@ export default function EntryEditor() {
   const onDelete = async () => {
     if (!id || !confirm("この記録を削除しますか？写真も一緒に消えます。")) return;
     await deleteEntry(id);
-    navigate("/");
+    goBack();
   };
 
   if (!loaded || !allCats) return null;
@@ -128,7 +130,7 @@ export default function EntryEditor() {
 
   return (
     <div className="mt-4 flex flex-col gap-6">
-      <h1 className="text-xl font-bold">{id ? "記録を編集" : "記録を追加"}</h1>
+      <h1 className="font-serif text-xl font-semibold">{id ? "記録を編集" : "記録を追加"}</h1>
 
       {/* 写真 */}
       <section className="flex flex-col gap-2">
@@ -148,9 +150,9 @@ export default function EntryEditor() {
               aria-label={`写真${i + 1}を編集`}
             >
               <DraftImage draft={d} className="h-full w-full object-cover" />
-              {i === 0 && <span className="absolute top-1 left-1 rounded bg-ink/70 px-1.5 text-[10px] text-paper">表紙</span>}
+              {i === 0 && <span className="absolute top-1 left-1 rounded bg-black/60 px-1.5 text-[10px] text-white">表紙</span>}
               {d.blackCat > 0 && (
-                <span className="absolute right-1 bottom-1 rounded bg-kin px-1.5 text-[10px] font-bold text-ink">黒猫補正</span>
+                <span className="absolute right-1 bottom-1 rounded bg-kin px-1.5 text-[10px] font-bold text-[#1f1d1b]">黒猫補正</span>
               )}
             </button>
           ))}
@@ -202,13 +204,13 @@ export default function EntryEditor() {
                 onClick={() => toggleCat(c.id)}
                 aria-pressed={on}
                 className={`flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-sm transition ${
-                  on ? "border-transparent text-paper" : "border-ink/15 bg-white/60 text-ink/60"
+                  on ? "border-transparent text-white" : "border-ink/15 bg-surface/70 text-ink/60"
                 }`}
                 style={on ? { backgroundColor: c.color } : undefined}
               >
                 <CatAvatar cat={c} size={28} className={on ? "" : "opacity-60"} />
                 {c.name}
-                {date && <span className={`text-xs ${on ? "text-paper/80" : "text-ink/40"}`}>{formatAge(c.birthday, date)}</span>}
+                {date && <span className={`text-xs ${on ? "text-white/80" : "text-ink/40"}`}>{formatAge(c.birthday, date)}</span>}
               </button>
             );
           })}
@@ -235,14 +237,14 @@ export default function EntryEditor() {
       )}
 
       <div className="sticky bottom-0 -mx-4 flex gap-3 bg-paper/95 px-4 py-4">
-        <button type="button" onClick={() => navigate(-1)} className="flex-1 rounded-full border border-ink/20 py-3">
+        <button type="button" onClick={goBack} className="flex-1 rounded-full border border-ink/20 py-3">
           キャンセル
         </button>
         <button
           type="button"
           onClick={onSave}
           disabled={!canSave}
-          className="flex-[2] rounded-full bg-shu py-3 font-bold text-paper disabled:opacity-40"
+          className="flex-[2] rounded-full bg-ink py-3 font-medium tracking-[0.06em] text-paper disabled:opacity-40"
         >
           {saving ? "保存中…" : "保存"}
         </button>
@@ -264,4 +266,4 @@ export default function EntryEditor() {
 }
 
 const inputCls =
-  "w-full rounded-lg border border-ink/15 bg-white/60 px-3 py-2.5 text-base outline-none focus:border-shu";
+  "w-full rounded-lg border border-ink/15 bg-surface/70 px-3 py-2.5 text-base outline-none focus:border-shu";

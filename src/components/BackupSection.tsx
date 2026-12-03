@@ -4,6 +4,7 @@ import { formatBytes, requestPersist, storageStatus, type StorageStatus } from "
 import { usePref } from "../lib/prefs";
 import { parseDate, today } from "../lib/age";
 import { isNative, shareFile } from "../lib/platform";
+import { useCloseOnBack } from "../lib/back";
 
 /** 設定画面：データの保存状況・バックアップ・復元 */
 export default function BackupSection() {
@@ -67,9 +68,9 @@ export default function BackupSection() {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-lg font-bold">データ</h2>
+      <h2 className="font-serif text-lg font-semibold">データ</h2>
 
-      <div className="rounded-xl bg-white/60 p-3 text-sm ring-1 ring-ink/5">
+      <div className="rounded-xl bg-surface/70 p-3 text-sm ring-1 ring-ink/5">
         {isNative ? (
           <p>
             写真や記録は<b>この端末のアプリの中だけ</b>に保存されています。アプリを削除したり、機種変更したりすると消えてしまうので、ときどきバックアップして Google ドライブなどに保存してください。
@@ -85,7 +86,7 @@ export default function BackupSection() {
           {!isNative && <dt className="text-ink/50">自動削除からの保護</dt>}
           {!isNative && <dd>
             {status?.persisted ? (
-              <span className="text-[#4d7a3a]">保護されています</span>
+              <span className="text-ok">保護されています</span>
             ) : (
               <span className="text-shu">未保護（ホーム画面に追加すると保護されやすくなります）</span>
             )}
@@ -101,7 +102,7 @@ export default function BackupSection() {
         type="button"
         onClick={backup}
         disabled={!!busy}
-        className="rounded-full bg-shu py-3 font-bold text-paper disabled:opacity-40"
+        className="rounded-full bg-ink py-3 font-medium tracking-[0.06em] text-paper disabled:opacity-40"
       >
         バックアップを作る
       </button>
@@ -139,11 +140,12 @@ export default function BackupSection() {
 
 function RestoreConfirm(props: { summary: BackupSummary; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
   const s = props.summary;
+  useCloseOnBack(props.onCancel, !props.busy);
   const d = new Date(s.exportedAt);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-4 sm:items-center">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 sm:items-center">
       <div className="w-full max-w-sm rounded-2xl bg-paper p-5 shadow-xl">
-        <h3 className="text-lg font-bold">このバックアップに置き換えますか？</h3>
+        <h3 className="font-serif text-lg font-semibold">このバックアップに置き換えますか？</h3>
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           <dt className="text-ink/50">作成日</dt>
           <dd>{`${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`}</dd>
@@ -159,7 +161,7 @@ function RestoreConfirm(props: { summary: BackupSummary; busy: boolean; onCancel
           <button type="button" onClick={props.onCancel} disabled={props.busy} className="flex-1 rounded-full border border-ink/20 py-2.5">
             やめる
           </button>
-          <button type="button" onClick={props.onConfirm} disabled={props.busy} className="flex-1 rounded-full bg-shu py-2.5 font-bold text-paper disabled:opacity-40">
+          <button type="button" onClick={props.onConfirm} disabled={props.busy} className="flex-1 rounded-full bg-ink py-2.5 font-medium text-paper disabled:opacity-40">
             {props.busy ? "復元中…" : "置き換える"}
           </button>
         </div>

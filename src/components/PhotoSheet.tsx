@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { renderDisplay, type PhotoDraft } from "../db/entries";
 import { useObjectUrl } from "./CatAvatar";
+import { useCloseOnBack } from "../lib/back";
 
 /** 補正をかけた表示用画像を作る（スライダー操作中は少し待ってから計算） */
 export function useDisplayBlob(original: Blob, blackCat: number, delay = 120) {
@@ -41,18 +42,19 @@ export default function PhotoSheet({ draft, index, total, onChange, onMove, onRe
   const [strength, setStrength] = useState(draft.blackCat || DEFAULT_STRENGTH);
   const [showOriginal, setShowOriginal] = useState(false);
   const on = draft.blackCat > 0;
+  useCloseOnBack(onClose);
 
   const displayUrl = useObjectUrl(useDisplayBlob(draft.original, on ? strength : 0));
   const originalUrl = useObjectUrl(draft.original);
   const url = showOriginal ? originalUrl : displayUrl;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-ink text-paper">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#14120f] text-[#f1ece3]">
       <div className="flex items-center justify-between px-4 py-3">
-        <span className="text-sm text-paper/70">
+        <span className="text-sm text-white/70">
           {index + 1} / {total}
         </span>
-        <button onClick={onClose} className="rounded-full bg-paper/15 px-4 py-1.5 text-sm font-bold">
+        <button onClick={onClose} className="rounded-full bg-white/15 px-4 py-1.5 text-sm font-bold">
           完了
         </button>
       </div>
@@ -67,7 +69,7 @@ export default function PhotoSheet({ draft, index, total, onChange, onMove, onRe
       >
         {url && <img src={url} alt="" draggable={false} className="max-h-full max-w-full object-contain" />}
         {on && (
-          <span className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-ink/60 px-3 py-1 text-xs">
+          <span className="absolute top-2 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1 text-xs">
             {showOriginal ? "補正前" : "長押しで補正前と比べる"}
           </span>
         )}
@@ -77,7 +79,7 @@ export default function PhotoSheet({ draft, index, total, onChange, onMove, onRe
         <label className="flex items-center justify-between">
           <span>
             <span className="font-bold">黒猫補正</span>
-            <span className="ml-2 text-xs text-paper/60">暗くつぶれた毛並みを持ち上げます</span>
+            <span className="ml-2 text-xs text-white/60">暗くつぶれた毛並みを持ち上げます</span>
           </span>
           <input
             type="checkbox"
@@ -103,10 +105,10 @@ export default function PhotoSheet({ draft, index, total, onChange, onMove, onRe
 
         <div className="flex items-center justify-between text-sm">
           <div className="flex gap-2">
-            <button onClick={() => onMove(-1)} disabled={index === 0} className="rounded-full bg-paper/15 px-4 py-2 disabled:opacity-30">
+            <button onClick={() => onMove(-1)} disabled={index === 0} className="rounded-full bg-white/15 px-4 py-2 disabled:opacity-30">
               ← 前へ
             </button>
-            <button onClick={() => onMove(1)} disabled={index === total - 1} className="rounded-full bg-paper/15 px-4 py-2 disabled:opacity-30">
+            <button onClick={() => onMove(1)} disabled={index === total - 1} className="rounded-full bg-white/15 px-4 py-2 disabled:opacity-30">
               後ろへ →
             </button>
           </div>

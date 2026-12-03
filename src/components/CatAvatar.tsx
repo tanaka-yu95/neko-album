@@ -31,7 +31,7 @@ export default function CatAvatar({ cat, size = 32, ring = false, className = ""
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-paper ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold text-white ${className}`}
       style={style}
       title={cat.name}
     >
